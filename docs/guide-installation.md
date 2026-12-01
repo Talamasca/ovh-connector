@@ -65,5 +65,4 @@ il remplace l'ancien. Vos réglages sont normalement conservés ; sinon, ressais
 
 ## Désinstaller
 
-**Paramètres → Extensions → Messagerie Exchange (OVH)** → **Désinstaller**. Le mot de passe
-enregistré est supprimé avec l'extension.
+**Paramètres → Extensions → Messagerie Exchange (OVH)** → **Désinstaller**.
