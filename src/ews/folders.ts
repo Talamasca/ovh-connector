@@ -86,40 +86,65 @@ export async function resolveFolder(t: SoapTransport, ref: string, folders?: Fol
   throw new ToolInputError(`Folder not found: ${ref}. Use list_folders to see the available paths.`);
 }
 
-export async function deletedItemsId(t: SoapTransport): Promise<string> {
-  const xml = await t(
-    '<m:GetFolder><m:FolderShape><t:BaseShape>IdOnly</t:BaseShape></m:FolderShape>' +
-      '<m:FolderIds><t:DistinguishedFolderId Id="deleteditems"/></m:FolderIds></m:GetFolder>',
-  );
-  const msg = responseMessages(parseSoap(xml), 'GetFolder')[0];
-  assertSuccess(msg);
-  const id = asArray<any>(msg.Folders?.Folder)[0]?.FolderId?.['@_Id'];
-  if (!id) throw new ToolInputError('Could not find the Deleted Items folder.');
-  return String(id);
+/** Folders Claude must never move mail into: losing mail (trash, junk purge) or sending it (outbox). */
+const PROTECTED = [
+  { distinguished: 'deleteditems', label: 'Deleted Items', required: true },
+  { distinguished: 'junkemail', label: 'Junk Email', required: false },
+  { distinguished: 'outbox', label: 'Outbox', required: false },
+] as const;
+
+export interface ProtectedFolder {
+  id: string;
+  label: string;
+  required: boolean;
 }
 
-export function isUnderDeletedItems(folder: FolderInfo, folders: FolderInfo[], deletedId: string): boolean {
+export async function protectedFolders(t: SoapTransport): Promise<ProtectedFolder[]> {
+  const xml = await t(
+    '<m:GetFolder><m:FolderShape><t:BaseShape>IdOnly</t:BaseShape></m:FolderShape><m:FolderIds>' +
+      PROTECTED.map((p) => `<t:DistinguishedFolderId Id="${p.distinguished}"/>`).join('') +
+      '</m:FolderIds></m:GetFolder>',
+  );
+  const msgs = responseMessages(parseSoap(xml), 'GetFolder');
+  const out: ProtectedFolder[] = [];
+  PROTECTED.forEach((p, i) => {
+    const m = msgs[i];
+    const id = m && m['@_ResponseClass'] !== 'Error' ? asArray<any>(m.Folders?.Folder)[0]?.FolderId?.['@_Id'] : undefined;
+    if (id) out.push({ id: String(id), label: p.label, required: p.required });
+    else if (p.required) throw new ToolInputError(`Could not find the ${p.label} folder; changes are disabled for safety.`);
+  });
+  return out;
+}
+
+export function isUnder(folder: FolderInfo, folders: FolderInfo[], ancestorId: string): boolean {
   const byId = new Map(folders.map((f) => [f.id, f]));
   let cur: FolderInfo | undefined = folder;
   const seen = new Set<string>();
   while (cur && !seen.has(cur.id)) {
-    if (cur.id === deletedId) return true;
+    if (cur.id === ancestorId) return true;
     seen.add(cur.id);
     cur = byId.get(cur.parentId);
   }
   return false;
 }
 
-/** Resolves a target folder and refuses Deleted Items and its subfolders. */
+/**
+ * Resolves a target folder and refuses Deleted Items, Junk Email, Outbox and their subfolders.
+ * Fails closed: if Deleted Items cannot be matched in the folder list, every target is refused.
+ */
 export async function resolveSafeTarget(
   t: SoapTransport,
   ref: string,
 ): Promise<{ target: FolderInfo; folders: FolderInfo[] }> {
   const folders = await listFolders(t);
   const target = await resolveFolder(t, ref, folders);
-  const del = await deletedItemsId(t);
-  if (isUnderDeletedItems(target, folders, del)) {
-    throw new ToolInputError('Moving to Deleted Items is not allowed');
+  for (const p of await protectedFolders(t)) {
+    if (p.required && !folders.some((f) => f.id === p.id)) {
+      throw new ToolInputError(`Could not locate the ${p.label} folder safely; moves are disabled.`);
+    }
+    if (isUnder(target, folders, p.id)) {
+      throw new ToolInputError(`Moving to ${p.label} is not allowed`);
+    }
   }
   return { target, folders };
 }
@@ -130,8 +155,8 @@ export async function createFolder(t: SoapTransport, parentRef: string, name: st
     throw new ToolInputError('Folder name must be 1-255 characters and must not contain "/".');
   }
   const { target: parent } = await resolveSafeTarget(t, parentRef).catch((e) => {
-    if (e instanceof ToolInputError && /Deleted Items/.test(e.message)) {
-      throw new ToolInputError('Creating folders inside Deleted Items is not allowed');
+    if (e instanceof ToolInputError && /^Moving to (.+) is not allowed$/.test(e.message)) {
+      throw new ToolInputError(e.message.replace('Moving to', 'Creating folders inside'));
     }
     throw e;
   });

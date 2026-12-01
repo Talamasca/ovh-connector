@@ -13,6 +13,7 @@ const listParser = new XMLParser({
   ignoreAttributes: false,
   attributeNamePrefix: '@_',
   removeNSPrefix: true,
+  htmlEntities: true,
   isArray: (name) => name === 'category',
 });
 

@@ -56,12 +56,13 @@ describe('buildRestriction', () => {
 });
 
 describe('searchMessages', () => {
-  it('skips non-Message items and maps summaries', async () => {
+  it('maps summaries', async () => {
     const r = await searchMessages(stub('finditem-page.xml'), {});
-    expect(r.items).toHaveLength(3);
+    expect(r.items).toHaveLength(4); // 3 messages + 1 meeting request
     expect(r.total).toBe(10);
     expect(r.nextOffset).toBe(4);
-    const [m1, m2, m3] = r.items;
+    const by = (id: string) => r.items.find((i) => i.id === id)!;
+    const [m1, m2, m3] = [by('M1'), by('M2'), by('M3')];
     expect(m1).toMatchObject({
       id: 'M1',
       subject: 'Facture R&D novembre',
@@ -139,5 +140,23 @@ describe('getMessage', () => {
       { name: 'Autre', email: 'autre@exemple.com' },
     ]);
     expect(m.cc).toEqual([]);
+  });
+});
+
+describe('review fixes: messages', () => {
+  it('search includes meeting requests with their kind, newest first', async () => {
+    const r = await searchMessages(stub('finditem-page.xml'), {});
+    expect(r.items.map((i) => i.id)).toEqual(['M1', 'MR1', 'M2', 'M3']);
+    expect(r.items.find((i) => i.id === 'MR1')).toMatchObject({ kind: 'MeetingRequest', subject: 'Invitation' });
+    expect(r.items.find((i) => i.id === 'M1')!.kind).toBe('Message');
+  });
+
+  it('from also searches the sender SMTP address (internal senders)', () => {
+    expect(buildRestriction({ from: 'paul@avere.pro' })).toContain('PropertyTag="0x5D01"');
+  });
+
+  it('get_message body has no numeric references left', async () => {
+    const m = await getMessage(stub('getitem-numeric-refs.xml'), 'M1');
+    expect(m.body).toBe('Ligne 1\r\nR&D été 😀');
   });
 });

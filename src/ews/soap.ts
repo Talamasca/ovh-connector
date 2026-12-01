@@ -50,6 +50,7 @@ const parser = new XMLParser({
   removeNSPrefix: true,
   parseTagValue: false,
   parseAttributeValue: false,
+  htmlEntities: true, // Exchange writes CR and some characters as &#xD; / &#233;
   trimValues: true,
   isArray: (name) => ARRAY_TAGS.has(name) || /ResponseMessage$/.test(name),
 });

@@ -84,3 +84,14 @@ describe('setCategories', () => {
     expect(readFileSync('src/ews/categories.ts', 'utf8')).not.toMatch(/UpdateUserConfiguration|CreateUserConfiguration/);
   });
 });
+
+describe('review fixes: categories', () => {
+  it('decodes numeric references in category names', async () => {
+    const xml = '<?xml version="1.0"?><categories><category name="Caf&#233;" color="1"/></categories>';
+    const resp = readFileSync('tests/fixtures/getuserconfig-categories.xml', 'utf8').replace(
+      /<t:XmlData>[^<]*<\/t:XmlData>/,
+      `<t:XmlData>${Buffer.from(xml).toString('base64')}</t:XmlData>`,
+    );
+    expect(await listCategories(stubSeq([resp]))).toEqual([{ name: 'Café', color: 1 }]);
+  });
+});

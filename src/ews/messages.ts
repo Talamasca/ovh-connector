@@ -31,6 +31,8 @@ export interface SearchParams {
 
 export interface MessageSummary {
   id: string;
+  /** EWS item kind: Message, MeetingRequest, MeetingResponse, MeetingCancellation, PostItem… */
+  kind: string;
   receivedAt: string;
   from: Address;
   subject: string;
@@ -85,7 +87,9 @@ export function buildRestriction(p: SearchParams): string | null {
   }
   if (p.from?.trim()) {
     const v = p.from.trim();
-    parts.push(`<t:Or>${contains(PR_SENDER_EMAIL_ADDRESS, v)}${contains(PR_SENDER_NAME, v)}</t:Or>`);
+    parts.push(
+      `<t:Or>${contains(PR_SENDER_EMAIL_ADDRESS, v)}${contains(PR_SENDER_SMTP_ADDRESS, v)}${contains(PR_SENDER_NAME, v)}</t:Or>`,
+    );
   }
   if (p.since) parts.push(compare('IsGreaterThanOrEqualTo', field('item:DateTimeReceived'), localMidnight(p.since)));
   if (p.until) parts.push(compare('IsLessThan', field('item:DateTimeReceived'), localMidnight(p.until, 1)));
@@ -137,11 +141,12 @@ function senderSmtp(item: any): string | undefined {
   return undefined;
 }
 
-function mapSummary(item: any): MessageSummary {
+function mapSummary(item: any, kind: string): MessageSummary {
   const from = mapAddress(asArray<any>(item?.From?.Mailbox)[0]);
   if (!from.email) from.email = senderSmtp(item) ?? '';
   return {
     id: String(item?.ItemId?.['@_Id'] ?? ''),
+    kind,
     receivedAt: textOf(item?.DateTimeReceived) ?? '',
     from,
     subject: textOf(item?.Subject) ?? '',
@@ -176,7 +181,10 @@ export async function searchMessages(
   const msg = responseMessages(parseSoap(xml), 'FindItem')[0];
   assertSuccess(msg);
   const root = msg.RootFolder ?? {};
-  const items = asArray<any>(root.Items?.Message).map(mapSummary);
+  // The parser groups items by kind; flatten them and restore newest-first order.
+  const items = Object.entries(root.Items ?? {})
+    .flatMap(([kind, list]) => asArray<any>(list as any).map((it) => mapSummary(it, kind)))
+    .sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
   const last = String(root['@_IncludesLastItemInRange']) === 'true';
   return {
     items,
@@ -202,8 +210,8 @@ export async function getMessage(t: SoapTransport, id: string): Promise<MessageD
   const msg = responseMessages(parseSoap(xml), 'GetItem')[0];
   assertSuccess(msg);
   // Any item kind (Message, MeetingRequest…): take the first one.
-  const kinds = Object.values(msg.Items ?? {}) as any[];
-  const item = asArray<any>(kinds[0])[0];
+  const [kind, list] = Object.entries(msg.Items ?? {})[0] ?? ['Message', undefined];
+  const item = asArray<any>(list as any)[0];
   if (!item) throw new ToolInputError(`Message not found: ${id}`);
 
   const bodyNode = item.Body;
@@ -221,7 +229,7 @@ export async function getMessage(t: SoapTransport, id: string): Promise<MessageD
   }));
 
   return {
-    ...mapSummary(item),
+    ...mapSummary(item, kind),
     to: asArray<any>(item.ToRecipients?.Mailbox).map(mapAddress),
     cc: asArray<any>(item.CcRecipients?.Mailbox).map(mapAddress),
     body: text,

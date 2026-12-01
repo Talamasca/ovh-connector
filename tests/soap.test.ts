@@ -30,3 +30,10 @@ describe('soap', () => {
     expect(() => responseMessages(parseSoap('<html><body>Login</body></html>'), 'GetFolder')).toThrow(EwsResponseError);
   });
 });
+
+describe('review fixes: soap', () => {
+  it('decodes numeric character references', () => {
+    const p = parseSoap('<a><b>Ligne 1&#xD;\nR&amp;D &#233;t&#233; &#x1F600;</b></a>');
+    expect(p.a.b).toBe('Ligne 1\r\nR&D été 😀');
+  });
+});

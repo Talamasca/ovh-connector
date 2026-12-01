@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   listFolders,
   resolveFolder,
-  deletedItemsId,
-  isUnderDeletedItems,
+  protectedFolders,
+  isUnder,
   createFolder,
 } from '../src/ews/folders.js';
 import { ToolInputError } from '../src/errors.js';
@@ -40,12 +40,13 @@ describe('folders', () => {
 
   it('detects deleted items and its subfolders', async () => {
     const folders = await listFolders(stub('findfolder-deep.xml'));
-    const del = await deletedItemsId(stub('getfolder-deleteditems.xml'));
-    expect(del).toBe('DELETED');
+    const prot = await protectedFolders(stub('getfolder-deleteditems.xml'));
+    expect(prot.map((p) => p.id)).toEqual(['DELETED', 'JUNK', 'OUTBOX']);
+    const del = prot[0].id;
     const by = (p: string) => folders.find((f) => f.path === p)!;
-    expect(isUnderDeletedItems(by('Éléments supprimés'), folders, del)).toBe(true);
-    expect(isUnderDeletedItems(by('Éléments supprimés/Vieux'), folders, del)).toBe(true);
-    expect(isUnderDeletedItems(by('Archives'), folders, del)).toBe(false);
+    expect(isUnder(by('Éléments supprimés'), folders, del)).toBe(true);
+    expect(isUnder(by('Éléments supprimés/Vieux'), folders, del)).toBe(true);
+    expect(isUnder(by('Archives'), folders, del)).toBe(false);
   });
 
   it('escapes folder name on create and returns the new folder', async () => {

@@ -51,6 +51,7 @@ export async function moveMessages(
     '<m:MoveItem>' +
       `<m:ToFolderId><t:FolderId Id="${xmlEscape(folder.id)}"/></m:ToFolderId>` +
       `<m:ItemIds>${itemIds(list)}</m:ItemIds>` +
+      '<m:ReturnNewItemIds>true</m:ReturnNewItemIds>' +
       '</m:MoveItem>',
   );
   const newIds: Record<string, string> = {};

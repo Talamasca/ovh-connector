@@ -128,8 +128,12 @@ export function createNtlmTransport(cfg: Config, opts: NtlmOptions = {}): SoapTr
   const connect = opts.connect ?? httpsConnection;
   const timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const cred = { user: cfg.email, domain: '', password: cfg.password };
+  // After one refused login, stop trying: repeated failures could lock the account.
+  // Changing the settings restarts the extension, which clears this.
+  let authFailed = false;
 
   return async (bodyXml: string) => {
+    if (authFailed) throw new EwsAuthError();
     const conn = connect(cfg.ewsUrl, timeoutMs);
     try {
       const r1 = await conn.post({ authorization: 'NTLM ' + createType1().toString('base64') }, '');
@@ -138,9 +142,18 @@ export function createNtlmTransport(cfg: Config, opts: NtlmOptions = {}): SoapTr
         if (r1.status === 401 || r1.status === 403) throw new EwsAuthError();
         throw new EwsHttpError(r1.status);
       }
-      const t3 = createType3(parseType2(t2raw), cred);
+      let t2;
+      try {
+        t2 = parseType2(t2raw);
+      } catch {
+        throw new EwsHttpError(0, 'invalid NTLM challenge from the server');
+      }
+      const t3 = createType3(t2, cred);
       const r2 = await conn.post({ authorization: 'NTLM ' + t3.toString('base64') }, envelope(bodyXml));
       return mapFinalResponse(r2.status, r2.body);
+    } catch (e) {
+      if (e instanceof EwsAuthError) authFailed = true;
+      throw e;
     } finally {
       conn.close();
     }

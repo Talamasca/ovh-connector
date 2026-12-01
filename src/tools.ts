@@ -117,7 +117,7 @@ export function registerTools(server: McpServer, t: SoapTransport): void {
     {
       title: 'Move messages',
       description:
-        'Move messages to a folder. Moving to Deleted Items (or its subfolders) is refused: this connector never deletes mail. ' +
+        'Move messages to a folder. Moving to Deleted Items, Junk Email or Outbox (or their subfolders) is refused: this connector never deletes or sends mail. ' +
         'Message ids change after a move; use newIds from the result.',
       inputSchema: {
         ids,

@@ -3,4 +3,8 @@
 <m:GetFolderResponse xmlns:m="http://schemas.microsoft.com/exchange/services/2006/messages" xmlns:t="http://schemas.microsoft.com/exchange/services/2006/types">
 <m:ResponseMessages><m:GetFolderResponseMessage ResponseClass="Success"><m:ResponseCode>NoError</m:ResponseCode>
 <m:Folders><t:Folder><t:FolderId Id="DELETED" ChangeKey="CK"/></t:Folder></m:Folders>
+</m:GetFolderResponseMessage><m:GetFolderResponseMessage ResponseClass="Success"><m:ResponseCode>NoError</m:ResponseCode>
+<m:Folders><t:Folder><t:FolderId Id="JUNK" ChangeKey="CK"/></t:Folder></m:Folders>
+</m:GetFolderResponseMessage><m:GetFolderResponseMessage ResponseClass="Success"><m:ResponseCode>NoError</m:ResponseCode>
+<m:Folders><t:Folder><t:FolderId Id="OUTBOX" ChangeKey="CK"/></t:Folder></m:Folders>
 </m:GetFolderResponseMessage></m:ResponseMessages></m:GetFolderResponse></s:Body></s:Envelope>

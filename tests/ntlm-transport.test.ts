@@ -80,3 +80,20 @@ describe('createNtlmTransport', () => {
     expect(f.state.closed).toBe(1);
   });
 });
+
+describe('review fixes: auth latch', () => {
+  it('after an auth failure, later calls fail fast without logging in again', async () => {
+    const f = fakeConnection([challenge, { status: 401, headers: {}, body: '' }]);
+    const t = createNtlmTransport(cfg, { connect: f.connect });
+    await expect(t('<x/>')).rejects.toBeInstanceOf(EwsAuthError);
+    await expect(t('<x/>')).rejects.toBeInstanceOf(EwsAuthError);
+    expect(f.state.opened).toHaveLength(1);
+  });
+
+  it('a malformed NTLM challenge is an EwsError, not an unexpected error', async () => {
+    const bad: HttpResponse = { status: 401, headers: { 'www-authenticate': 'NTLM AAAA' }, body: '' };
+    const f = fakeConnection([bad]);
+    const err = await createNtlmTransport(cfg, { connect: f.connect })('<x/>').catch((e) => e);
+    expect(err).toBeInstanceOf(EwsHttpError);
+  });
+});

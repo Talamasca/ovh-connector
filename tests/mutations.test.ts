@@ -80,3 +80,22 @@ describe('safety', () => {
     expect(readFileSync('src/ews/mutations.ts', 'utf8')).not.toMatch(/DeleteItem|SendItem|CreateItem/);
   });
 });
+
+describe('review fixes: mutations', () => {
+  it('MoveItem asks for the new ids', async () => {
+    const t = stubSeq(MOVE_SEQ);
+    await moveMessages(t, ['A', 'B'], 'Archives');
+    expect(t.lastBody).toMatch(/<\/m:ItemIds><m:ReturnNewItemIds>true<\/m:ReturnNewItemIds><\/m:MoveItem>/);
+  });
+
+  it('refuses Junk and Outbox as targets', async () => {
+    await expect(moveMessages(stubSeq(MOVE_SEQ), ['A'], 'Courrier indésirable')).rejects.toThrow(/not allowed/);
+    await expect(moveMessages(stubSeq(MOVE_SEQ), ['A'], "Boîte d'envoi")).rejects.toThrow(/not allowed/);
+  });
+
+  it('fails closed when Deleted Items cannot be matched in the folder list', async () => {
+    const t = stubSeq(['findfolder-deep.xml', 'getfolder-protected-mismatch.xml', 'moveitem-mixed.xml']);
+    await expect(moveMessages(t, ['A'], 'Archives')).rejects.toBeInstanceOf(ToolInputError);
+    expect(t.bodies.some((b) => b.includes('MoveItem'))).toBe(false);
+  });
+});
