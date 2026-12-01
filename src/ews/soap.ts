@@ -51,7 +51,7 @@ const parser = new XMLParser({
   parseTagValue: false,
   parseAttributeValue: false,
   trimValues: true,
-  isArray: (name, jpath) => ARRAY_TAGS.has(name) || /ResponseMessage$/.test(name) && /ResponseMessages$/.test(jpath.split('.').slice(-2, -1)[0] ?? ''),
+  isArray: (name) => ARRAY_TAGS.has(name) || /ResponseMessage$/.test(name),
 });
 
 export function parseSoap(xml: string): any {
