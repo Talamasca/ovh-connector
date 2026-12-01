@@ -35,3 +35,19 @@ export function stubSeq(names: string[]): RecordingTransport {
 export function recording(name: string): RecordingTransport {
   return stubSeq([name]);
 }
+
+/** Minimal server Type 2 message. */
+export function buildType2(challenge: Buffer, targetInfo: Buffer): Buffer {
+  const header = Buffer.alloc(48);
+  header.write('NTLMSSP\0', 0, 'latin1');
+  header.writeUInt32LE(2, 8);
+  header.writeUInt16LE(0, 12); // target name len
+  header.writeUInt16LE(0, 14);
+  header.writeUInt32LE(48, 16);
+  header.writeUInt32LE(0x00890215, 20); // flags incl. TARGET_INFO
+  challenge.copy(header, 24);
+  header.writeUInt16LE(targetInfo.length, 40);
+  header.writeUInt16LE(targetInfo.length, 42);
+  header.writeUInt32LE(48, 44);
+  return Buffer.concat([header, targetInfo]);
+}

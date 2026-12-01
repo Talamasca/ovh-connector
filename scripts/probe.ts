@@ -2,13 +2,13 @@
  * Read-only connection check, run by a person in their own terminal:
  *   npm run probe
  * Asks for the email and the password (hidden), then reports which auth schemes the
- * server offers, whether Basic auth works, the Exchange version and the inbox counts.
+ * server offers, whether NTLM auth works, the Exchange version and the inbox counts.
  * Never prints the password or the Authorization header.
  */
 import { createInterface } from 'node:readline';
 import { Writable } from 'node:stream';
 import { loadConfig, DEFAULT_EWS_URL } from '../src/config.js';
-import { createBasicTransport } from '../src/ews/transport.js';
+import { createNtlmTransport } from '../src/ews/transport.js';
 import { envelope, parseSoap, responseMessages, assertSuccess } from '../src/ews/soap.js';
 
 async function ask(question: string, hidden = false): Promise<string> {
@@ -49,9 +49,9 @@ async function main() {
   const email = (await ask('Adresse e-mail : ')).trim();
   const password = await ask('Mot de passe (masqué) : ', true);
   const cfg = loadConfig({ EWS_EMAIL: email, EWS_PASSWORD: password, EWS_URL: url });
-  const t = createBasicTransport(cfg);
+  const t = createNtlmTransport(cfg);
 
-  // 2. Basic auth + 3. version + 4. inbox counts
+  // 2. NTLM auth + 3. version + 4. inbox counts
   try {
     const xml = await t(
       '<m:GetFolder><m:FolderShape><t:BaseShape>Default</t:BaseShape></m:FolderShape>' +
@@ -60,7 +60,7 @@ async function main() {
     const parsed = parseSoap(xml);
     const msg = responseMessages(parsed, 'GetFolder')[0];
     assertSuccess(msg);
-    console.log('2. Connexion Basic : OK');
+    console.log('2. Connexion NTLM : OK');
     const v = parsed.Envelope?.Header?.ServerVersionInfo ?? {};
     console.log(`3. Version Exchange : Major ${v['@_MajorVersion']}, Minor ${v['@_MinorVersion']}, build ${v['@_MajorBuildNumber']}.${v['@_MinorBuildNumber']} (${v['@_Version']})`);
     const f = msg.Folders?.Folder?.[0] ?? {};
@@ -68,7 +68,7 @@ async function main() {
     const major = Number(v['@_MajorVersion']);
     console.log(major >= 15 ? '\n✅ Tout est bon pour la suite.' : '\n⚠️  Version antérieure à Exchange 2013 : à signaler.');
   } catch (e: any) {
-    console.log(`2. Connexion Basic : ÉCHEC — ${e?.message ?? e}`);
+    console.log(`2. Connexion NTLM : ÉCHEC — ${e?.message ?? e}`);
     process.exitCode = 1;
   }
 }
