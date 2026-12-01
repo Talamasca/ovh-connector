@@ -1,0 +1,32 @@
+{
+  "name": "exchange-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Extension Claude Desktop : lire, classer et trier sa boîte Exchange OVH",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build": "node build.mjs",
+    "probe": "tsx scripts/probe.ts",
+    "pack": "npm run build && mcpb pack . exchange-mcp.mcpb"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "fast-xml-parser": "^5.12.1",
+    "html-to-text": "^10.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@anthropic-ai/mcpb": "^2.1.2",
+    "@types/html-to-text": "^9.0.4",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
