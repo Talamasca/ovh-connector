@@ -60,12 +60,12 @@ describe('NTLM messages', () => {
 
   it('Type 3 carries the user in UTF-16 and the NT response', () => {
     const t2 = parseType2(buildType2(SERVER_CHALLENGE, TARGET_INFO));
-    const t3 = createType3(t2, { user: 'reginald.costa@avere.pro', domain: '', password: 'pw' });
+    const t3 = createType3(t2, { user: 'prenom.nom@avere.pro', domain: '', password: 'pw' });
     expect(t3.subarray(0, 8).toString('latin1')).toBe('NTLMSSP\0');
     expect(t3.readUInt32LE(8)).toBe(3);
     const userLen = t3.readUInt16LE(36);
     const userOff = t3.readUInt32LE(40);
-    expect(t3.subarray(userOff, userOff + userLen).toString('utf16le')).toBe('reginald.costa@avere.pro');
+    expect(t3.subarray(userOff, userOff + userLen).toString('utf16le')).toBe('prenom.nom@avere.pro');
     const ntLen = t3.readUInt16LE(20);
     expect(ntLen).toBe(16 + 28 + TARGET_INFO.length + 4);
     // The password never appears in the message.
