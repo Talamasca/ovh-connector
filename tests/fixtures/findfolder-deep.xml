@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body>
+<m:FindFolderResponse xmlns:m="http://schemas.microsoft.com/exchange/services/2006/messages" xmlns:t="http://schemas.microsoft.com/exchange/services/2006/types">
+<m:ResponseMessages><m:FindFolderResponseMessage ResponseClass="Success"><m:ResponseCode>NoError</m:ResponseCode>
+<m:RootFolder TotalItemsInView="9" IncludesLastItemInRange="true"><t:Folders>
+<t:Folder><t:FolderId Id="INBOX" ChangeKey="CK"/><t:ParentFolderId Id="ROOT" ChangeKey="CK"/><t:FolderClass>IPF.Note</t:FolderClass><t:DisplayName>Boîte de réception</t:DisplayName><t:TotalCount>120</t:TotalCount><t:ChildFolderCount>0</t:ChildFolderCount><t:UnreadCount>7</t:UnreadCount></t:Folder>
+<t:Folder><t:FolderId Id="CLIENTS" ChangeKey="CK"/><t:ParentFolderId Id="INBOX" ChangeKey="CK"/><t:FolderClass>IPF.Note</t:FolderClass><t:DisplayName>Clients</t:DisplayName><t:TotalCount>40</t:TotalCount><t:ChildFolderCount>0</t:ChildFolderCount><t:UnreadCount>2</t:UnreadCount></t:Folder>
+<t:Folder><t:FolderId Id="RD" ChangeKey="CK"/><t:ParentFolderId Id="CLIENTS" ChangeKey="CK"/><t:FolderClass>IPF.Note</t:FolderClass><t:DisplayName>R&amp;D</t:DisplayName><t:TotalCount>3</t:TotalCount><t:ChildFolderCount>0</t:ChildFolderCount><t:UnreadCount>0</t:UnreadCount></t:Folder>
+<t:Folder><t:FolderId Id="SENT" ChangeKey="CK"/><t:ParentFolderId Id="ROOT" ChangeKey="CK"/><t:FolderClass>IPF.Note</t:FolderClass><t:DisplayName>Éléments envoyés</t:DisplayName><t:TotalCount>300</t:TotalCount><t:ChildFolderCount>0</t:ChildFolderCount><t:UnreadCount>0</t:UnreadCount></t:Folder>
+<t:Folder><t:FolderId Id="DELETED" ChangeKey="CK"/><t:ParentFolderId Id="ROOT" ChangeKey="CK"/><t:FolderClass>IPF.Note</t:FolderClass><t:DisplayName>Éléments supprimés</t:DisplayName><t:TotalCount>50</t:TotalCount><t:ChildFolderCount>0</t:ChildFolderCount><t:UnreadCount>0</t:UnreadCount></t:Folder>
+<t:Folder><t:FolderId Id="OLD" ChangeKey="CK"/><t:ParentFolderId Id="DELETED" ChangeKey="CK"/><t:FolderClass>IPF.Note</t:FolderClass><t:DisplayName>Vieux</t:DisplayName><t:TotalCount>5</t:TotalCount><t:ChildFolderCount>0</t:ChildFolderCount><t:UnreadCount>0</t:UnreadCount></t:Folder>
+<t:Folder><t:FolderId Id="CAL" ChangeKey="CK"/><t:ParentFolderId Id="ROOT" ChangeKey="CK"/><t:FolderClass>IPF.Appointment</t:FolderClass><t:DisplayName>Calendrier</t:DisplayName><t:TotalCount>10</t:TotalCount><t:ChildFolderCount>0</t:ChildFolderCount><t:UnreadCount>0</t:UnreadCount></t:Folder>
+<t:Folder><t:FolderId Id="RSS" ChangeKey="CK"/><t:ParentFolderId Id="ROOT" ChangeKey="CK"/><t:FolderClass>IPF.Note.OutlookHomepage</t:FolderClass><t:DisplayName>Flux RSS</t:DisplayName><t:TotalCount>0</t:TotalCount><t:ChildFolderCount>0</t:ChildFolderCount><t:UnreadCount>0</t:UnreadCount></t:Folder>
+<t:Folder><t:FolderId Id="ARCH" ChangeKey="CK"/><t:ParentFolderId Id="ROOT" ChangeKey="CK"/><t:FolderClass></t:FolderClass><t:DisplayName>Archives</t:DisplayName><t:TotalCount>900</t:TotalCount><t:ChildFolderCount>0</t:ChildFolderCount><t:UnreadCount>0</t:UnreadCount></t:Folder>
+</t:Folders></m:RootFolder></m:FindFolderResponseMessage></m:ResponseMessages></m:FindFolderResponse>
+</s:Body></s:Envelope>
