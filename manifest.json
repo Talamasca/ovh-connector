@@ -1,0 +1,64 @@
+{
+  "manifest_version": "0.2",
+  "name": "exchange-ovh",
+  "display_name": "Messagerie Exchange (OVH)",
+  "version": "0.1.0",
+  "description": "Permet à Claude de lire, classer et trier votre boîte mail Exchange hébergée chez OVH. Aucun envoi, aucune suppression.",
+  "long_description": "Connecte Claude à votre propre boîte mail Exchange OVH (avere.pro, avenco.pro). Claude peut rechercher et lire vos mails, voir vos dossiers, déplacer des mails, créer des dossiers, poser vos catégories existantes, marquer comme lu ou non lu et poser un indicateur de suivi. Il ne peut ni envoyer, ni répondre, ni supprimer de mail. Votre mot de passe reste sur votre ordinateur.",
+  "author": {
+    "name": "AVERE / AVENCO"
+  },
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.js"],
+      "env": {
+        "EWS_EMAIL": "${user_config.email}",
+        "EWS_PASSWORD": "${user_config.password}",
+        "EWS_URL": "${user_config.ews_url}"
+      }
+    }
+  },
+  "tools": [
+    { "name": "list_folders", "description": "Lister les dossiers de la boîte" },
+    { "name": "search_messages", "description": "Rechercher des mails" },
+    { "name": "get_message", "description": "Lire un mail" },
+    { "name": "list_categories", "description": "Lister les catégories existantes" },
+    { "name": "move_messages", "description": "Déplacer des mails (jamais vers la corbeille)" },
+    { "name": "create_folder", "description": "Créer un dossier" },
+    { "name": "set_categories", "description": "Ajouter ou retirer des catégories" },
+    { "name": "set_read_state", "description": "Marquer comme lu ou non lu" },
+    { "name": "set_flag", "description": "Poser ou retirer un indicateur de suivi" }
+  ],
+  "user_config": {
+    "email": {
+      "type": "string",
+      "title": "Adresse e-mail",
+      "description": "Votre adresse, par exemple prenom.nom@avere.pro",
+      "required": true
+    },
+    "password": {
+      "type": "string",
+      "title": "Mot de passe de la messagerie",
+      "description": "Le mot de passe de votre boîte mail. Il est stocké dans le trousseau de votre ordinateur.",
+      "required": true,
+      "sensitive": true
+    },
+    "ews_url": {
+      "type": "string",
+      "title": "Adresse du serveur (ne pas modifier)",
+      "description": "Serveur Exchange OVH. Laissez la valeur par défaut.",
+      "required": false,
+      "default": "https://ex3.mail.ovh.net/EWS/Exchange.asmx"
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "win32"],
+    "runtimes": {
+      "node": ">=20.0.0"
+    }
+  }
+}

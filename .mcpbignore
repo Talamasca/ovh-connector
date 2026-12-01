@@ -1,0 +1,13 @@
+node_modules/
+src/
+tests/
+scripts/
+docs/
+.superpowers/
+*.ts
+build.mjs
+tsconfig.json
+vitest.config.ts
+package-lock.json
+*.mcpb
+.DS_Store
